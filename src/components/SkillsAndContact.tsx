@@ -1,21 +1,18 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUp, Check, Copy, Filter, Send, X } from 'lucide-react';
-import { JASHED_PROFILE, TECH_AREAS, TechMaturity } from '../data/portfolioData';
+import { ArrowUp, ArrowUpRight, Check, Copy, Filter, Send, X } from 'lucide-react';
+import {
+  INDIVIDUAL_TECH_TAGS,
+  JASHED_PROFILE,
+  SELECTED_PROJECTS,
+  TECH_AREAS,
+  TechMaturity,
+} from '../data/portfolioData';
 import type { ActiveSkillFilter } from './ProjectsBento';
 import { HighlightKeywords } from './HighlightKeywords';
+import { playClickThock, playHoverTick } from '../utils/soundEffects';
 
 const MATURITY_FILTERS: TechMaturity[] = ['All', 'Hands-On', 'Learning', 'Exploring'];
-
-const QUICK_PROJECT_SKILLS: { label: string; projectIds: string[] }[] = [
-  { label: 'Python & Django', projectIds: ['stockpilot', 'ai-manga-colorizer'] },
-  { label: 'Kotlin & Compose', projectIds: ['panelflow-ai', 'liquid-morph-player', 'medicine-center'] },
-  { label: 'PaddleOCR & YOLOv8', projectIds: ['panelflow-ai'] },
-  { label: 'Java & JS', projectIds: ['tricode-nexus', 'cpitimeline', 'stockpilot'] },
-  { label: 'SQLite & MySQL', projectIds: ['stockpilot', 'medicine-center'] },
-  { label: 'Flutter & FastAPI', projectIds: ['nova-os'] },
-  { label: 'UI/UX & Motion', projectIds: ['tricode-nexus', 'nova-os', 'liquid-morph-player'] },
-];
 
 interface SkillsAndContactProps {
   activeSkillFilter: ActiveSkillFilter | null;
@@ -25,6 +22,7 @@ interface SkillsAndContactProps {
   ) => void;
   section?: 'skills' | 'contact' | 'both';
   onJumpToProjects?: () => void;
+  onOpenProject?: (projectId: string) => void;
 }
 
 export function SkillsAndContact({
@@ -32,10 +30,14 @@ export function SkillsAndContact({
   onSelectSkillFilter,
   section = 'both',
   onJumpToProjects,
+  onOpenProject,
 }: SkillsAndContactProps) {
   const [activeGroupId, setActiveGroupId] = useState(TECH_AREAS[0].id);
   const [maturityFilter, setMaturityFilter] = useState<TechMaturity>('All');
+  const [hoveredSkill, setHoveredSkill] = useState<ActiveSkillFilter | null>(null);
   const [copied, setCopied] = useState(false);
+
+  const effectiveSkillFilter = hoveredSkill ?? activeSkillFilter;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -91,24 +93,24 @@ export function SkillsAndContact({
     <>
       {/* Honest Technology & Tools Matrix */}
       {showSkills && (
-      <section id="skills" className="py-16 lg:py-24 bg-[#fff1e8] bg-cad-grid-light border-b border-[#9a5a2e]/15">
+      <section id="skills" className="py-16 lg:py-24 bg-[var(--surface-page)] bg-cad-grid-light border-b border-[var(--border-subtle)]">
         <div className="max-w-[1200px] mx-auto px-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div className="max-w-xl">
-              <p className="font-mono text-xs text-[#9a5a2e] tracking-wide mb-3">
+              <p className="font-mono text-xs text-[var(--ink-accent)] tracking-wide mb-3">
                 04 · Technology &amp; Tools
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3e1f0f] [text-wrap:balance]">
-                Separating <span className="text-[#9a5a2e]">hands-on tools</span> from
-                technologies I am <span className="text-[#7A4421]">learning</span> or{' '}
-                <span className="text-[#9a5a2e]">exploring</span>.
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)] [text-wrap:balance]">
+                Separating <span className="text-[var(--ink-accent)]">hands-on tools</span> from
+                technologies I am <span className="text-[var(--ink-secondary)]">learning</span> or{' '}
+                <span className="text-[var(--ink-accent)]">exploring</span>.
               </h2>
             </div>
 
             <div
               role="tablist"
               aria-label="Technology domains"
-              className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#d39a6a]/20 border border-[#9a5a2e]/15 rounded-xl self-start lg:self-auto"
+              className="inline-flex flex-wrap items-center gap-1 p-1 bg-[var(--surface-tab-rail)] border border-[var(--border-copper)] rounded-xl self-start lg:self-auto"
             >
               {TECH_AREAS.map((group) => {
                 const active = group.id === activeGroupId;
@@ -124,8 +126,8 @@ export function SkillsAndContact({
                     transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                     className={`relative px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'text-[#3e1f0f]'
-                        : 'text-[#5C341F] hover:text-[#3e1f0f]'
+                        ? 'text-[var(--ink-primary)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {active && (
@@ -133,7 +135,7 @@ export function SkillsAndContact({
                         layoutId="tech-domain-active"
                         transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                         aria-hidden="true"
-                        className="absolute inset-0 bg-white rounded-lg shadow-sm"
+                        className="absolute inset-0 bg-[var(--surface-card-strong)] border border-[var(--border-copper)] rounded-lg shadow-sm"
                       />
                     )}
                     <span className="relative z-10">{group.title}</span>
@@ -157,21 +159,21 @@ export function SkillsAndContact({
                   transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                   className={`text-left rounded-2xl border p-5 space-y-3 transition-all duration-150 cursor-pointer ${
                     isActiveArea
-                      ? 'bg-white border-[#9a5a2e] ring-2 ring-[#9a5a2e]/20 shadow-sm'
-                      : 'bg-white/75 border-[#9a5a2e]/15 hover:border-[#9a5a2e]/35 hover:bg-white'
+                      ? 'bg-[var(--surface-card-strong)] border-[var(--ink-accent)] ring-2 ring-[var(--ink-accent)]/20 shadow-sm'
+                      : 'bg-[var(--surface-card)] border-[var(--border-copper)] hover:border-[var(--ink-accent)]/45 hover:bg-[var(--surface-card-hover)]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-display text-sm font-bold text-[#3e1f0f]">
-                        <span className="font-mono text-[11px] text-[#9a5a2e] mr-1.5 tabular-nums">
+                      <p className="font-display text-sm font-bold text-[var(--ink-primary)]">
+                        <span className="font-mono text-[11px] text-[var(--ink-accent)] mr-1.5 tabular-nums">
                           0{idx + 1}
                         </span>
                         {area.title}
                       </p>
-                      <p className="text-xs text-[#7A4B31] mt-0.5">{area.proficiencySummary}</p>
+                      <p className="text-xs text-[var(--ink-muted)] mt-0.5">{area.proficiencySummary}</p>
                     </div>
-                    <span className="font-mono text-xs font-semibold text-[#9a5a2e] tabular-nums shrink-0">
+                    <span className="font-mono text-xs font-semibold text-[var(--ink-accent)] tabular-nums shrink-0">
                       {area.proficiencyLevel}%
                     </span>
                   </div>
@@ -182,7 +184,7 @@ export function SkillsAndContact({
                     aria-valuenow={area.proficiencyLevel}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    className="h-2 w-full rounded-full bg-[#d39a6a]/20 overflow-hidden"
+                    className="h-2 w-full rounded-full bg-[var(--border-copper)]/40 overflow-hidden"
                   >
                     <motion.div
                       initial={{ scaleX: 0 }}
@@ -194,7 +196,7 @@ export function SkillsAndContact({
                         ease: [0.16, 1, 0.3, 1],
                       }}
                       className={`h-full w-full origin-left rounded-full transition-colors duration-200 ${
-                        isActiveArea ? 'bg-[#9a5a2e]' : 'bg-[#d39a6a]'
+                        isActiveArea ? 'bg-[var(--ink-accent)]' : 'bg-[var(--ink-copper)]'
                       }`}
                     />
                   </div>
@@ -203,34 +205,55 @@ export function SkillsAndContact({
             })}
           </div>
 
-          {/* Interactive Skill-to-Project Bento Filter Bar */}
-          <div className="mb-8 rounded-2xl bg-white/70 backdrop-blur-xl border border-[#9a5a2e]/15 p-5 space-y-3.5">
+          {/* Interactive Hover Skill-to-Project Bento Highlighter */}
+          <div
+            onMouseLeave={() => setHoveredSkill(null)}
+            className="mb-8 rounded-2xl bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border-copper)] p-5 sm:p-6 space-y-4 shadow-[var(--shadow-card)]"
+          >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-medium text-[#3e1f0f]">
-                <Filter className="w-3.5 h-3.5 text-[#9a5a2e]" />
-                <span>Highlight matching projects in the Bento Grid</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--ink-primary)]">
+                <Filter className="w-3.5 h-3.5 text-[var(--ink-accent)]" />
+                <span>
+                  Hover any individual technology tag to highlight matching projects in the bento grid
+                </span>
+                {effectiveSkillFilter && (
+                  <span className="font-mono text-[var(--ink-accent)] font-semibold">
+                    · {effectiveSkillFilter.projectIds.length}{' '}
+                    {effectiveSkillFilter.projectIds.length === 1 ? 'match' : 'matches'} (
+                    {effectiveSkillFilter.label})
+                  </span>
+                )}
               </div>
 
               {activeSkillFilter && (
                 <div className="flex items-center gap-3">
                   <motion.button
                     type="button"
-                    onClick={scrollToProjects}
+                    onMouseEnter={playHoverTick}
+                    onClick={() => {
+                      playClickThock();
+                      scrollToProjects();
+                    }}
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ duration: 0.14 }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#9a5a2e] hover:text-[#7A4421] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink-accent)] hover:text-[var(--ink-primary)] whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <span>Jump to Highlighted Projects</span>
+                    <span>Jump to Main Bento Grid</span>
                     <ArrowUp className="w-3.5 h-3.5" />
                   </motion.button>
                   <motion.button
                     type="button"
-                    onClick={() => onSelectSkillFilter(null, false)}
+                    onMouseEnter={playHoverTick}
+                    onClick={() => {
+                      playClickThock();
+                      setHoveredSkill(null);
+                      onSelectSkillFilter(null, false);
+                    }}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ duration: 0.14 }}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#7A4B31] hover:text-[#3e1f0f] whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink-primary)] whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>Clear</span>
@@ -241,69 +264,152 @@ export function SkillsAndContact({
 
             <div
               role="group"
-              aria-label="Filter projects by technology"
+              aria-label="Filter projects by individual technology tag"
               className="flex flex-wrap items-center gap-2"
             >
               <motion.button
                 type="button"
                 aria-pressed={activeSkillFilter === null}
-                onClick={() => onSelectSkillFilter(null, false)}
+                onMouseEnter={() => {
+                  playHoverTick();
+                  setHoveredSkill(null);
+                }}
+                onClick={() => {
+                  playClickThock();
+                  setHoveredSkill(null);
+                  onSelectSkillFilter(null, false);
+                }}
                 whileHover={{ y: -1.5, scale: 1.02 }}
                 whileTap={{ scale: 0.96 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 28 }}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeSkillFilter === null
-                    ? 'bg-[#3e1f0f] text-[#fff1e8] border-[#3e1f0f] ring-2 ring-[#3e1f0f]/20 shadow-sm'
-                    : 'bg-[#fff1e8]/70 text-[#5C341F] border-[#9a5a2e]/20 hover:text-[#3e1f0f] hover:border-[#9a5a2e]/40'
+                  effectiveSkillFilter === null
+                    ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)] border-[var(--btn-solid-bg)] ring-2 ring-[var(--ink-accent)]/20 shadow-sm'
+                    : 'bg-[var(--surface-card-soft)] text-[var(--ink-secondary)] border-[var(--border-copper)] hover:text-[var(--ink-primary)] hover:border-[var(--ink-accent)]/45'
                 }`}
               >
                 All Projects
               </motion.button>
 
-              {QUICK_PROJECT_SKILLS.map((skill) => {
-                const isSelected = activeSkillFilter?.label === skill.label;
+              {INDIVIDUAL_TECH_TAGS.map((tag) => {
+                const isPinned = activeSkillFilter?.label === tag.label;
+                const isHovered = hoveredSkill?.label === tag.label;
+                const isActive = isPinned || isHovered;
                 return (
                   <motion.button
-                    key={skill.label}
+                    key={tag.label}
                     type="button"
-                    aria-pressed={isSelected}
-                    onClick={() =>
-                      onSelectSkillFilter(
-                        isSelected ? null : skill,
-                        !isSelected
-                      )
+                    aria-pressed={isPinned}
+                    onMouseEnter={() => {
+                      playHoverTick();
+                      setHoveredSkill({ label: tag.label, projectIds: tag.projectIds });
+                    }}
+                    onFocus={() =>
+                      setHoveredSkill({ label: tag.label, projectIds: tag.projectIds })
                     }
+                    onBlur={() => setHoveredSkill(null)}
+                    onClick={() => {
+                      playClickThock();
+                      onSelectSkillFilter(
+                        isPinned ? null : { label: tag.label, projectIds: tag.projectIds },
+                        !isPinned
+                      );
+                    }}
                     whileHover={{ y: -1.5, scale: 1.02 }}
                     whileTap={{ scale: 0.96 }}
                     transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'bg-[#9a5a2e] text-[#fff1e8] border-[#9a5a2e] ring-2 ring-[#9a5a2e]/25 shadow-sm'
-                        : 'bg-[#fff1e8]/70 text-[#5C341F] border-[#9a5a2e]/20 hover:border-[#9a5a2e]/45 hover:bg-[#d39a6a]/20 hover:text-[#3e1f0f]'
+                    className={`px-3 py-1.5 text-xs font-mono font-medium rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-[var(--btn-accent-bg)] text-[var(--btn-accent-text)] border-[var(--ink-accent)] ring-2 ring-[var(--ink-accent)]/25 shadow-sm'
+                        : 'bg-[var(--surface-card-soft)] text-[var(--ink-secondary)] border-[var(--border-copper)] hover:border-[var(--ink-accent)]/50 hover:bg-[var(--surface-card-hover)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
-                    <span>{skill.label}</span>
+                    <span>{tag.label}</span>
                     <span
                       className={`ml-1.5 font-mono text-[11px] tabular-nums ${
-                        isSelected ? 'text-[#fff1e8]/90' : 'text-[#7A4B31]'
+                        isActive ? 'text-[var(--btn-accent-text)]/85' : 'text-[var(--ink-muted)]'
                       }`}
                     >
-                      ({skill.projectIds.length})
+                      ({tag.projectIds.length})
                     </span>
                   </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Live Synchronized Bento Grid Highlight Matrix */}
+            <div className="pt-2 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {SELECTED_PROJECTS.map((proj) => {
+                const isMatched = effectiveSkillFilter
+                  ? effectiveSkillFilter.projectIds.includes(proj.id)
+                  : false;
+                const isDimmed = Boolean(effectiveSkillFilter && !isMatched);
+
+                return (
+                  <button
+                    key={proj.id}
+                    type="button"
+                    onMouseEnter={playHoverTick}
+                    onClick={() => {
+                      playClickThock();
+                      if (onOpenProject) {
+                        onOpenProject(proj.id);
+                      } else if (effectiveSkillFilter) {
+                        onSelectSkillFilter(effectiveSkillFilter, true);
+                      } else {
+                        scrollToProjects();
+                      }
+                    }}
+                    className={`group text-left rounded-xl p-3 border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 ${
+                      isMatched
+                        ? 'bg-[#241108] text-[#fff1e8] border-[#d39a6a] ring-2 ring-[#d39a6a]/55 shadow-[0_10px_26px_rgba(154,90,46,0.28)] -translate-y-0.5'
+                        : isDimmed
+                        ? 'bg-[var(--surface-card-soft)] text-[var(--ink-secondary)] border-[var(--border-subtle)] opacity-35 hover:opacity-80'
+                        : 'bg-[var(--surface-card-soft)] hover:bg-[var(--surface-card-hover)] text-[var(--ink-primary)] border-[var(--border-copper)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`font-mono text-[10px] tabular-nums ${
+                          isMatched ? 'text-[#d39a6a]' : 'text-[var(--ink-accent)]'
+                        }`}
+                      >
+                        {proj.index} · {proj.categoryLabel.split('/')[0].trim()}
+                      </span>
+                      <ArrowUpRight
+                        className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                          isMatched ? 'text-[#d39a6a]' : 'text-[var(--ink-accent)]/70'
+                        }`}
+                      />
+                    </div>
+                    <p
+                      className={`font-display text-xs sm:text-sm font-bold truncate ${
+                        isMatched ? 'text-[#fff1e8]' : 'text-[var(--ink-primary)]'
+                      }`}
+                    >
+                      {proj.title}
+                    </p>
+                    <p
+                      className={`font-mono text-[10px] truncate ${
+                        isMatched ? 'text-[#E8C9B5]' : 'text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {proj.stack.slice(0, 3).join(' · ')}
+                    </p>
+                  </button>
                 );
               })}
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <p className="text-sm text-[#5C341F]">{activeGroup.subtitle}</p>
+            <p className="text-sm text-[var(--ink-secondary)]">{activeGroup.subtitle}</p>
 
             {/* Maturity Filter Tabs */}
             <div
               role="tablist"
               aria-label="Filter by experience level"
-              className="inline-flex items-center gap-1 p-1 bg-white/85 border border-[#9a5a2e]/15 rounded-lg self-start sm:self-auto"
+              className="inline-flex items-center gap-1 p-1 bg-[var(--surface-tab-rail)] border border-[var(--border-copper)] rounded-lg self-start sm:self-auto"
             >
               {MATURITY_FILTERS.map((level) => {
                 const active = maturityFilter === level;
@@ -319,8 +425,8 @@ export function SkillsAndContact({
                     transition={{ type: 'spring', stiffness: 480, damping: 30 }}
                     className={`relative px-2.5 py-1 text-xs font-medium rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'text-[#fff1e8]'
-                        : 'text-[#5C341F] hover:text-[#3e1f0f]'
+                        ? 'text-[var(--btn-accent-text)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {active && (
@@ -328,7 +434,7 @@ export function SkillsAndContact({
                         layoutId="maturity-filter-active"
                         transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                         aria-hidden="true"
-                        className="absolute inset-0 bg-[#9a5a2e] rounded-md"
+                        className="absolute inset-0 bg-[var(--btn-accent-bg)] rounded-md"
                       />
                     )}
                     <span className="relative z-10">{level}</span>
@@ -341,37 +447,45 @@ export function SkillsAndContact({
           {visibleItems.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {visibleItems.map((item, idx) => {
-                const isCardHighlighted = activeSkillFilter?.label === item.name;
+                const isCardHighlighted = effectiveSkillFilter?.label === item.name;
                 return (
                   <motion.div
                     key={item.name}
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                    onMouseEnter={() => {
+                      playHoverTick();
+                      setHoveredSkill({
+                        label: item.name,
+                        projectIds: item.relatedProjectIds,
+                      });
+                    }}
+                    onMouseLeave={() => setHoveredSkill(null)}
                     className={`rounded-2xl border p-6 flex flex-col justify-between gap-4 transition-all duration-150 ${
                       isCardHighlighted
-                        ? 'bg-white border-[#9a5a2e] ring-2 ring-[#9a5a2e]/25 shadow-sm'
-                        : 'bg-white/85 border-[#9a5a2e]/15 hover:border-[#9a5a2e]/35'
+                        ? 'bg-[var(--surface-card-strong)] border-[var(--ink-accent)] ring-2 ring-[var(--ink-accent)]/25 shadow-sm'
+                        : 'bg-[var(--surface-card)] border-[var(--border-copper)] hover:border-[var(--ink-accent)]/45'
                     }`}
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-3">
-                        <h3 className="font-display text-base font-bold text-[#3e1f0f]">
+                        <h3 className="font-display text-base font-bold text-[var(--ink-primary)]">
                           {item.name}
                         </h3>
-                        <span className="font-mono text-xs text-[#9a5a2e] whitespace-nowrap shrink-0">
+                        <span className="font-mono text-xs text-[var(--ink-accent)] whitespace-nowrap shrink-0">
                           {item.maturity}
                         </span>
                       </div>
-                      <p className="text-sm text-[#5C341F] leading-relaxed">
+                      <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
                         <HighlightKeywords text={item.note} variant="light" />
                       </p>
 
                       {/* Individual Skill Relative Familiarity Bar */}
                       <div className="pt-2 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-mono text-[#7A4B31]">
+                        <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-muted)]">
                           <span>Relative familiarity</span>
-                          <span className="tabular-nums text-[#3e1f0f]">
+                          <span className="tabular-nums text-[var(--ink-primary)]">
                             {item.relativeLevel}%
                           </span>
                         </div>
@@ -381,7 +495,7 @@ export function SkillsAndContact({
                           aria-valuenow={item.relativeLevel}
                           aria-valuemin={0}
                           aria-valuemax={100}
-                          className="h-1.5 w-full rounded-full bg-[#d39a6a]/20 overflow-hidden"
+                          className="h-1.5 w-full rounded-full bg-[var(--border-copper)]/40 overflow-hidden"
                         >
                           <motion.div
                             initial={{ scaleX: 0 }}
@@ -393,18 +507,18 @@ export function SkillsAndContact({
                             }}
                             className={`h-full w-full origin-left rounded-full ${
                               item.maturity === 'Hands-On'
-                                ? 'bg-[#9a5a2e]'
+                                ? 'bg-[var(--ink-accent)]'
                                 : item.maturity === 'Learning'
-                                ? 'bg-[#d39a6a]'
-                                : 'bg-[#7A4B31]/60'
+                                ? 'bg-[var(--ink-copper)]'
+                                : 'bg-[var(--ink-muted)]/60'
                             }`}
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#9a5a2e]/10 flex items-center justify-between gap-3">
-                      <span className="font-mono text-xs text-[#7A4B31] tabular-nums">
+                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
+                      <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                         {item.relatedProjectIds.length}{' '}
                         {item.relatedProjectIds.length === 1 ? 'project' : 'projects'}
                       </span>
@@ -425,8 +539,8 @@ export function SkillsAndContact({
                         transition={{ type: 'spring', stiffness: 500, damping: 28 }}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                           isCardHighlighted
-                            ? 'bg-[#9a5a2e] text-[#fff1e8] border-[#9a5a2e] ring-2 ring-[#9a5a2e]/25 shadow-sm'
-                            : 'bg-[#fff1e8] text-[#3e1f0f] border-[#9a5a2e]/15 hover:bg-[#d39a6a]/20 hover:border-[#9a5a2e]/35 hover:text-[#9a5a2e]'
+                            ? 'bg-[var(--btn-accent-bg)] text-[var(--btn-accent-text)] border-[var(--ink-accent)] ring-2 ring-[var(--ink-accent)]/25 shadow-sm'
+                            : 'bg-[var(--surface-card-soft)] text-[var(--ink-primary)] border-[var(--border-copper)] hover:bg-[var(--surface-card-hover)] hover:border-[var(--ink-accent)]/45 hover:text-[var(--ink-accent)]'
                         }`}
                       >
                         {isCardHighlighted ? (
@@ -447,13 +561,13 @@ export function SkillsAndContact({
               })}
             </div>
           ) : (
-            <div className="rounded-2xl bg-white/85 border border-[#9a5a2e]/15 p-8 text-center">
-              <p className="text-sm text-[#5C341F]">
+            <div className="rounded-2xl bg-[var(--surface-card)] border border-[var(--border-copper)] p-8 text-center">
+              <p className="text-sm text-[var(--ink-secondary)]">
                 No entries in this category for &ldquo;{maturityFilter}&rdquo;. Switch to{' '}
                 <button
                   type="button"
                   onClick={() => setMaturityFilter('All')}
-                  className="text-[#9a5a2e] font-medium underline cursor-pointer"
+                  className="text-[var(--ink-accent)] font-medium underline cursor-pointer"
                 >
                   All
                 </button>{' '}
@@ -462,7 +576,7 @@ export function SkillsAndContact({
             </div>
           )}
 
-          <p className="mt-6 text-xs text-[#7A4B31]">
+          <p className="mt-6 text-xs text-[var(--ink-muted)]">
             Note: This list reflects a transparent mix of hands-on coursework, prototype builds,
             and technologies I am actively researching—not claims of senior mastery.
           </p>
@@ -472,52 +586,52 @@ export function SkillsAndContact({
 
       {/* Contact & Collaboration Section */}
       {showContact && (
-      <section id="contact" className="py-20 lg:py-28 bg-[#F9E6D8] bg-cad-dots-light">
+      <section id="contact" className="py-20 lg:py-28 bg-[var(--surface-subtle)] bg-cad-dots-light">
         <div className="max-w-[1200px] mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <p className="font-mono text-xs text-[#9a5a2e] tracking-wide mb-3">
+                <p className="font-mono text-xs text-[var(--ink-accent)] tracking-wide mb-3">
                   05 · Let&apos;s Connect
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3e1f0f] [text-wrap:balance]">
-                  Have an <span className="text-[#9a5a2e]">idea</span> or{' '}
-                  <span className="text-[#7A4421]">product</span> worth building together?
+                <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)] [text-wrap:balance]">
+                  Have an <span className="text-[var(--ink-accent)]">idea</span> or{' '}
+                  <span className="text-[var(--ink-secondary)]">product</span> worth building together?
                 </h2>
               </div>
 
-              <p className="text-sm sm:text-base text-[#5C341F] leading-relaxed">
+              <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
                 I&apos;m interested in connecting with people who care about{' '}
-                <span className="text-[#9a5a2e] font-semibold bg-[#9a5a2e]/10 px-1 rounded-[4px]">
+                <span className="text-[var(--ink-accent)] font-semibold bg-[var(--surface-card-soft)] border border-[var(--border-copper)] px-1 rounded-[4px]">
                   software architecture
                 </span>
                 ,{' '}
-                <span className="text-[#7A4421] font-semibold bg-[#d39a6a]/25 px-1 rounded-[4px]">
+                <span className="text-[var(--ink-primary)] font-semibold bg-[var(--surface-card-soft)] border border-[var(--border-copper)] px-1 rounded-[4px]">
                   AI-powered tools
                 </span>
                 , creative interfaces, and building meaningful digital products.
               </p>
 
-              <div className="rounded-3xl bg-white/80 backdrop-blur-xl border border-[#9a5a2e]/15 p-6 space-y-4 shadow-xs">
+              <div className="rounded-3xl bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border-copper)] p-6 space-y-4 shadow-[var(--shadow-card)]">
                 <div>
-                  <p className="text-xs text-[#7A4B31]">Direct Email</p>
+                  <p className="text-xs text-[var(--ink-muted)]">Direct Email</p>
                   <div className="mt-1 flex items-center justify-between gap-3">
-                    <span className="font-mono text-sm font-medium text-[#3e1f0f] truncate">
+                    <span className="font-mono text-sm font-medium text-[var(--ink-primary)] truncate">
                       {JASHED_PROFILE.email}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#3e1f0f] bg-[#fff1e8] border border-[#9a5a2e]/20 hover:border-[#9a5a2e]/40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--ink-primary)] bg-[var(--surface-card-soft)] border border-[var(--border-copper)] hover:border-[var(--ink-accent)]/50 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {copied ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#9a5a2e]" />
+                          <Check className="w-3.5 h-3.5 text-[var(--ink-accent)]" />
                           <span>Copied</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5 text-[#7A4B31]" />
+                          <Copy className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                           <span>Copy</span>
                         </>
                       )}
@@ -525,16 +639,16 @@ export function SkillsAndContact({
                   </div>
                 </div>
 
-                <div className="h-px bg-[#9a5a2e]/15" />
+                <div className="h-px bg-[var(--border-subtle)]" />
 
-                <div className="flex items-center justify-between text-xs text-[#5C341F]">
+                <div className="flex items-center justify-between text-xs text-[var(--ink-secondary)]">
                   <span>GitHub</span>
-                  <span className="font-mono text-[#7A4B31]">{JASHED_PROFILE.githubStatus}</span>
+                  <span className="font-mono text-[var(--ink-muted)]">{JASHED_PROFILE.githubStatus}</span>
                 </div>
 
-                <div className="h-px bg-[#9a5a2e]/15" />
+                <div className="h-px bg-[var(--border-subtle)]" />
 
-                <div className="flex items-center justify-between text-xs text-[#5C341F]">
+                <div className="flex items-center justify-between text-xs text-[var(--ink-secondary)]">
                   <span>{JASHED_PROFILE.institution}</span>
                   <span className="font-mono tabular-nums">Roll {JASHED_PROFILE.roll}</span>
                 </div>
@@ -546,13 +660,13 @@ export function SkillsAndContact({
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="rounded-3xl bg-white/85 backdrop-blur-2xl border border-[#9a5a2e]/15 p-6 sm:p-8 space-y-5 shadow-sm"
+                className="rounded-3xl bg-[var(--surface-card)] backdrop-blur-2xl border border-[var(--border-copper)] p-6 sm:p-8 space-y-5 shadow-[var(--shadow-card)]"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-medium text-[#3e1f0f]"
+                      className="block text-xs font-medium text-[var(--ink-primary)]"
                     >
                       Your Name
                     </label>
@@ -565,14 +679,14 @@ export function SkillsAndContact({
                         if (submitted) setSubmitted(false);
                       }}
                       placeholder="Amina Rahman"
-                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#9a5a2e]/20 rounded-lg text-[#3e1f0f] placeholder:text-[#7A4B31]/55 focus:outline-none focus:ring-2 focus:ring-[#9a5a2e]/30 focus:border-[#9a5a2e]"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[var(--surface-card-strong)] border border-[var(--border-copper)] rounded-lg text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--ink-accent)]/35 focus:border-[var(--ink-accent)]"
                     />
                   </div>
 
                   <div className="space-y-1.5">
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-medium text-[#3e1f0f]"
+                      className="block text-xs font-medium text-[var(--ink-primary)]"
                     >
                       Email Address
                     </label>
@@ -585,7 +699,7 @@ export function SkillsAndContact({
                         if (submitted) setSubmitted(false);
                       }}
                       placeholder="amina@example.com"
-                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#9a5a2e]/20 rounded-lg text-[#3e1f0f] placeholder:text-[#7A4B31]/55 focus:outline-none focus:ring-2 focus:ring-[#9a5a2e]/30 focus:border-[#9a5a2e]"
+                      className="w-full px-3.5 py-2.5 text-sm bg-[var(--surface-card-strong)] border border-[var(--border-copper)] rounded-lg text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--ink-accent)]/35 focus:border-[var(--ink-accent)]"
                     />
                   </div>
                 </div>
@@ -593,7 +707,7 @@ export function SkillsAndContact({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-medium text-[#3e1f0f]"
+                    className="block text-xs font-medium text-[var(--ink-primary)]"
                   >
                     Message
                   </label>
@@ -606,29 +720,29 @@ export function SkillsAndContact({
                       if (submitted) setSubmitted(false);
                     }}
                     placeholder="Share a product idea, collaboration, or engineering discussion..."
-                    className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#9a5a2e]/20 rounded-lg text-[#3e1f0f] placeholder:text-[#7A4B31]/55 focus:outline-none focus:ring-2 focus:ring-[#9a5a2e]/30 focus:border-[#9a5a2e] resize-y"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[var(--surface-card-strong)] border border-[var(--border-copper)] rounded-lg text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/60 focus:outline-none focus:ring-2 focus:ring-[var(--ink-accent)]/35 focus:border-[var(--ink-accent)] resize-y"
                   />
                 </div>
 
                 {formError && (
-                  <p role="alert" className="text-xs font-medium text-rose-700">
+                  <p role="alert" className="text-xs font-medium text-rose-500">
                     {formError}
                   </p>
                 )}
 
                 {submitted && (
-                  <p role="status" className="text-xs font-medium text-[#9a5a2e]">
+                  <p role="status" className="text-xs font-medium text-[var(--ink-accent)]">
                     Message prepared for {JASHED_PROFILE.name}. Thank you for reaching out.
                   </p>
                 )}
 
                 <div className="flex items-center justify-between gap-4 pt-1">
-                  <span className="text-xs text-[#7A4B31]">
+                  <span className="text-xs text-[var(--ink-muted)]">
                     {JASHED_PROFILE.tagline}
                   </span>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#fff1e8] bg-[#9a5a2e] hover:bg-[#7A4421] active:scale-[0.98] rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[var(--btn-accent-text)] bg-[var(--btn-accent-bg)] hover:opacity-90 active:scale-[0.98] rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Send Message</span>
                     <Send className="w-4 h-4" />

@@ -31,10 +31,10 @@ const KEYWORD_RULES: KeywordRule[] = [
 ];
 
 const LIGHT_TONE_CLASSES: Record<HighlightTone, string> = {
-  blue: 'text-[#9a5a2e] font-semibold bg-[#9a5a2e]/[0.09] px-1 rounded-[4px]',
-  cyan: 'text-[#7A411E] font-semibold bg-[#d39a6a]/[0.20] px-1 rounded-[4px]',
-  indigo: 'text-[#3e1f0f] font-semibold bg-[#d39a6a]/[0.26] px-1 rounded-[4px]',
-  amber: 'text-[#9a5a2e] font-semibold bg-[#fff1e8] border border-[#d39a6a]/45 px-1 rounded-[4px]',
+  blue: 'text-[var(--ink-accent)] font-semibold bg-[#9a5a2e]/[0.12] px-1 rounded-[4px]',
+  cyan: 'text-[var(--ink-secondary)] font-semibold bg-[#d39a6a]/[0.20] px-1 rounded-[4px]',
+  indigo: 'text-[var(--ink-primary)] font-semibold bg-[#d39a6a]/[0.24] px-1 rounded-[4px]',
+  amber: 'text-[var(--ink-accent)] font-semibold bg-[var(--surface-card-soft)] border border-[var(--border-copper)] px-1 rounded-[4px]',
 };
 
 const DARK_TONE_CLASSES: Record<HighlightTone, string> = {

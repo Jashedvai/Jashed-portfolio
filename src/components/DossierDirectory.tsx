@@ -71,30 +71,30 @@ export function DossierDirectory({ onOpenDossier, onOpenGhum }: DossierDirectory
   return (
     <section
       id="dossiers"
-      className="py-20 lg:py-28 bg-[#fff1e8] border-b border-[#3e1f0f]/10"
+      className="py-20 lg:py-28 bg-[var(--surface-page)] border-b border-[var(--border-subtle)]"
     >
       <div className="max-w-[1200px] mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-xl">
-            <p className="font-mono text-xs text-[#9a5a2e] tracking-wide mb-3">
+            <p className="font-mono text-xs text-[var(--ink-accent)] tracking-wide mb-3">
               02 · Files &amp; Dedicated Pages
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3e1f0f] [text-wrap:balance]">
-              Every <span className="text-[#9a5a2e]">dossier</span> and{' '}
-              <span className="text-[#3e1f0f] underline decoration-[#d39a6a] decoration-2 underline-offset-4">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)] [text-wrap:balance]">
+              Every <span className="text-[var(--ink-accent)]">dossier</span> and{' '}
+              <span className="text-[var(--ink-primary)] underline decoration-[var(--ink-copper)] decoration-2 underline-offset-4">
                 important file
               </span>{' '}
               lives on its own clean page.
             </h2>
           </div>
 
-          <p className="text-sm text-[#5C341F] max-w-sm">
+          <p className="text-sm text-[var(--ink-secondary)] max-w-sm">
             Select any file below to inspect it in a calm, distraction-free full-page view.
           </p>
         </div>
 
         {/* Clean Editorial Index List — Inspired by Minimalist Studio Directories */}
-        <div className="border-t border-[#3e1f0f]/15">
+        <div className="border-t border-[var(--border-subtle)]">
           {DOSSIER_ENTRIES.map((entry, idx) => (
             <motion.button
               key={entry.id}
@@ -116,27 +116,27 @@ export function DossierDirectory({ onOpenDossier, onOpenGhum }: DossierDirectory
                   onOpenDossier(entry.id as DossierPageId);
                 }
               }}
-              className="group w-full text-left py-6 sm:py-7 border-b border-[#3e1f0f]/15 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-center hover:bg-white/60 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-2xl transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9a5a2e]"
+              className="group w-full text-left py-6 sm:py-7 border-b border-[var(--border-subtle)] grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-center hover:bg-[var(--surface-card)] px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-2xl transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)]"
             >
               <div className="md:col-span-5 flex items-baseline gap-4 min-w-0">
-                <span className="font-mono text-xs text-[#9a5a2e] tabular-nums shrink-0">
+                <span className="font-mono text-xs text-[var(--ink-accent)] tabular-nums shrink-0">
                   {entry.index}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-[#3e1f0f] group-hover:text-[#9a5a2e] transition-colors truncate">
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] group-hover:text-[var(--ink-accent)] transition-colors truncate">
                     {entry.title}
                   </h3>
-                  <p className="font-mono text-[11px] text-[#7A4B31] mt-0.5">
+                  <p className="font-mono text-[11px] text-[var(--ink-muted)] mt-0.5">
                     {entry.category}
                   </p>
                 </div>
               </div>
 
-              <p className="md:col-span-5 text-xs sm:text-sm text-[#5C341F] leading-relaxed">
+              <p className="md:col-span-5 text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
                 {entry.summary}
               </p>
 
-              <div className="md:col-span-2 flex items-center md:justify-end gap-1.5 text-xs font-semibold text-[#9a5a2e] group-hover:text-[#3e1f0f] transition-colors whitespace-nowrap shrink-0">
+              <div className="md:col-span-2 flex items-center md:justify-end gap-1.5 text-xs font-semibold text-[var(--ink-accent)] group-hover:text-[var(--ink-primary)] transition-colors whitespace-nowrap shrink-0">
                 <span>Open Page</span>
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>

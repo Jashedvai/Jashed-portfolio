@@ -5,7 +5,7 @@ import { StudentProject } from '../data/portfolioData';
 interface ProjectVisualProps {
   project: Pick<
     StudentProject,
-    'visualType' | 'screenshotPath' | 'screenshotAlt' | 'title' | 'subtitle'
+    'visualType' | 'screenshotPath' | 'screenshotAlt' | 'screenshotFraming' | 'title' | 'subtitle'
   >;
   featured?: boolean;
 }
@@ -15,23 +15,49 @@ export function ProjectVisual({ project, featured = false }: ProjectVisualProps)
   const heightClass = featured ? 'h-72 sm:h-80' : 'h-64 sm:h-72';
 
   if (project.screenshotPath && !imgFailed) {
+    const isDesktop = project.screenshotFraming === 'desktop';
+
     return (
       <div
-        className={`${heightClass} w-full rounded-2xl bg-gradient-to-br from-[#241108] via-[#3e1f0f] to-[#5C2E16] p-5 flex items-center justify-center overflow-hidden relative border border-[#d39a6a]/25 shadow-inner`}
+        className={`${heightClass} w-full rounded-2xl bg-gradient-to-br from-[#241108] via-[#3e1f0f] to-[#5C2E16] ${
+          isDesktop ? 'p-3.5 sm:p-4' : 'p-5'
+        } flex items-center justify-center overflow-hidden relative border border-[#d39a6a]/25 shadow-inner`}
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(211,154,106,0.28),transparent_65%)]"
         />
-        <div className="relative z-10 h-full max-h-full aspect-[9/19] rounded-[22px] bg-[#160A04] p-1.5 border border-[#d39a6a]/45 ring-1 ring-inset ring-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden flex items-center justify-center transition-transform duration-300 ease-out group-hover:scale-[1.04]">
-          <img
-            src={project.screenshotPath}
-            alt={project.screenshotAlt || `${project.title} mobile interface screenshot`}
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover object-top rounded-[16px]"
-          />
-        </div>
+        {isDesktop ? (
+          <div className="relative z-10 w-full max-h-full aspect-[16/10] rounded-xl bg-[#160A04] border border-[#d39a6a]/45 ring-1 ring-inset ring-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+            <div className="h-5 px-2.5 bg-[#241108] border-b border-[#d39a6a]/20 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#d39a6a]/70" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#d39a6a]/45" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#d39a6a]/25" />
+              </div>
+              <span className="font-mono text-[9px] text-[#E8C9B5]/80 truncate">
+                {project.title} · Overview
+              </span>
+            </div>
+            <img
+              src={project.screenshotPath}
+              alt={project.screenshotAlt || `${project.title} web dashboard screenshot`}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="w-full flex-1 min-h-0 object-cover object-left-top"
+            />
+          </div>
+        ) : (
+          <div className="relative z-10 h-full max-h-full aspect-[9/19] rounded-[22px] bg-[#160A04] p-1.5 border border-[#d39a6a]/45 ring-1 ring-inset ring-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden flex items-center justify-center transition-transform duration-300 ease-out group-hover:scale-[1.04]">
+            <img
+              src={project.screenshotPath}
+              alt={project.screenshotAlt || `${project.title} mobile interface screenshot`}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="w-full h-full object-cover object-top rounded-[16px]"
+            />
+          </div>
+        )}
       </div>
     );
   }
@@ -69,11 +95,11 @@ export function ProjectVisual({ project, featured = false }: ProjectVisualProps)
   if (project.visualType === 'tricode') {
     return (
       <div
-        className={`${heightClass} w-full rounded-2xl bg-[#fff1e8] border border-[#d39a6a]/40 p-5 flex flex-col justify-between`}
+        className={`${heightClass} w-full rounded-2xl bg-[var(--surface-card-soft)] border border-[var(--border-copper)] p-5 flex flex-col justify-between`}
       >
-        <div className="rounded-xl bg-white/90 backdrop-blur-md border border-[#d39a6a]/35 px-3.5 py-2.5 flex items-center justify-between shadow-sm">
-          <span className="font-mono text-[11px] text-[#7A4B31]">sin(45°) + √16</span>
-          <span className="font-mono text-base font-bold text-[#9a5a2e] tabular-nums">4.7071</span>
+        <div className="rounded-xl bg-[var(--surface-card-strong)] backdrop-blur-md border border-[var(--border-copper)] px-3.5 py-2.5 flex items-center justify-between shadow-sm">
+          <span className="font-mono text-[11px] text-[var(--ink-muted)]">sin(45°) + √16</span>
+          <span className="font-mono text-base font-bold text-[var(--ink-accent)] tabular-nums">4.7071</span>
         </div>
         <div className="grid grid-cols-4 gap-2">
           {['sin', 'cos', '√', '÷', '7', '8', '9', '='].map((k) => (
@@ -81,8 +107,8 @@ export function ProjectVisual({ project, featured = false }: ProjectVisualProps)
               key={k}
               className={`h-8 rounded-lg flex items-center justify-center font-mono text-xs font-semibold ${
                 k === '=' || k === '÷'
-                  ? 'bg-[#3e1f0f] text-[#fff1e8]'
-                  : 'bg-white text-[#3e1f0f] border border-[#d39a6a]/35'
+                  ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
+                  : 'bg-[var(--surface-card-strong)] text-[var(--ink-primary)] border border-[var(--border-copper)]'
               }`}
             >
               {k}
@@ -96,9 +122,9 @@ export function ProjectVisual({ project, featured = false }: ProjectVisualProps)
   if (project.visualType === 'cpitimeline') {
     return (
       <div
-        className={`${heightClass} w-full rounded-2xl bg-gradient-to-br from-[#fff1e8] to-[#f4dfcf] border border-[#d39a6a]/40 p-5 flex flex-col justify-between`}
+        className={`${heightClass} w-full rounded-2xl bg-[var(--surface-card-soft)] border border-[var(--border-copper)] p-5 flex flex-col justify-between`}
       >
-        <div className="flex items-center justify-between text-[11px] font-mono text-[#9a5a2e]">
+        <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-accent)]">
           <span>চট্টগ্রাম পলিটেকনিক · Portal</span>
           <span>7 Depts</span>
         </div>
@@ -107,7 +133,7 @@ export function ProjectVisual({ project, featured = false }: ProjectVisualProps)
             (dept) => (
               <div
                 key={dept}
-                className="px-3 py-2 rounded-xl bg-white/85 backdrop-blur-md border border-[#d39a6a]/30 text-xs text-[#3e1f0f] font-medium truncate"
+                className="px-3 py-2 rounded-xl bg-[var(--surface-card-strong)] backdrop-blur-md border border-[var(--border-copper)] text-xs text-[var(--ink-primary)] font-medium truncate"
               >
                 {dept}
               </div>
@@ -573,8 +599,8 @@ export function InteractiveProjectDemo({ demoType }: InteractiveProjectDemoProps
       Mechanical: 'Machine Shop Practical Assessment & CAD Timetable',
     };
     return (
-      <div className="rounded-2xl bg-white/85 backdrop-blur-xl border border-[#9a5a2e]/15 p-5 space-y-4">
-        <p className="text-xs text-[#5C341F]">
+      <div className="rounded-2xl bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border-copper)] p-5 space-y-4">
+        <p className="text-xs text-[var(--ink-secondary)]">
           Select a Chittagong Polytechnic Institute department to preview its campus feed:
         </p>
         <div className="flex flex-wrap gap-2">
@@ -585,17 +611,17 @@ export function InteractiveProjectDemo({ demoType }: InteractiveProjectDemoProps
               onClick={() => setCpiDept(dept)}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                 cpiDept === dept
-                  ? 'bg-[#9a5a2e] text-[#fff1e8]'
-                  : 'bg-[#fff1e8] text-[#3e1f0f] hover:bg-[#d39a6a]/25'
+                  ? 'bg-[var(--btn-accent-bg)] text-[var(--btn-accent-text)]'
+                  : 'bg-[var(--surface-card-soft)] text-[var(--ink-primary)] border border-[var(--border-copper)] hover:bg-[var(--surface-card-hover)]'
               }`}
             >
               {dept}
             </button>
           ))}
         </div>
-        <div className="rounded-xl bg-[#fff1e8]/80 border border-[#9a5a2e]/15 p-4">
-          <p className="font-mono text-xs text-[#9a5a2e]">{cpiDept} Department Feed</p>
-          <p className="text-sm font-medium text-[#3e1f0f] mt-1">{deptFeeds[cpiDept]}</p>
+        <div className="rounded-xl bg-[var(--surface-card-soft)] border border-[var(--border-copper)] p-4">
+          <p className="font-mono text-xs text-[var(--ink-accent)]">{cpiDept} Department Feed</p>
+          <p className="text-sm font-medium text-[var(--ink-primary)] mt-1">{deptFeeds[cpiDept]}</p>
         </div>
       </div>
     );
@@ -619,22 +645,22 @@ export function InteractiveProjectDemo({ demoType }: InteractiveProjectDemoProps
   };
 
   return (
-    <div className="rounded-2xl bg-[#fff1e8]/85 border border-[#9a5a2e]/20 p-5 space-y-4">
-      <p className="text-xs text-[#9a5a2e] font-medium">
+    <div className="rounded-2xl bg-[var(--surface-card)] border border-[var(--border-copper)] p-5 space-y-4">
+      <p className="text-xs text-[var(--ink-accent)] font-medium">
         TriCode Nexus Scientific Demo · Live Expression Sandbox
       </p>
 
-      <div className="rounded-xl bg-white/90 border border-[#9a5a2e]/15 p-4 flex items-center justify-between gap-4">
+      <div className="rounded-xl bg-[var(--surface-card-strong)] border border-[var(--border-copper)] p-4 flex items-center justify-between gap-4">
         <input
           type="number"
           value={calcExpr}
           onChange={(e) => setCalcExpr(e.target.value)}
           aria-label="Input value for scientific calculation"
-          className="w-28 px-3 py-1.5 rounded-lg border border-[#9a5a2e]/25 font-mono text-sm text-[#3e1f0f] bg-[#fff1e8]/40"
+          className="w-28 px-3 py-1.5 rounded-lg border border-[var(--border-copper)] font-mono text-sm text-[var(--ink-primary)] bg-[var(--surface-card-soft)]"
         />
         <div className="text-right">
-          <p className="text-[11px] font-mono text-[#7A4B31]">Output</p>
-          <p className="font-mono text-xl font-bold text-[#9a5a2e] tabular-nums">{calcResult}</p>
+          <p className="text-[11px] font-mono text-[var(--ink-muted)]">Output</p>
+          <p className="font-mono text-xl font-bold text-[var(--ink-accent)] tabular-nums">{calcResult}</p>
         </div>
       </div>
 
@@ -652,10 +678,10 @@ export function InteractiveProjectDemo({ demoType }: InteractiveProjectDemoProps
             key={btn.id}
             type="button"
             onClick={() => applyOp(btn.id)}
-            className={`py-2 text-xs font-mono font-semibold rounded-lg transition-colors cursor-pointer ${
+            className={`py-2 text-xs font-mono font-semibold rounded-lg transition-opacity cursor-pointer hover:opacity-90 ${
               btn.id === 'clear'
-                ? 'bg-[#3e1f0f] text-[#fff1e8] hover:bg-[#241108]'
-                : 'bg-[#9a5a2e] text-[#fff1e8] hover:bg-[#7A4421]'
+                ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)]'
+                : 'bg-[var(--btn-accent-bg)] text-[var(--btn-accent-text)]'
             }`}
           >
             {btn.label}

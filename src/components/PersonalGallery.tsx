@@ -82,28 +82,28 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
     <section
       id="gallery"
       ref={sectionRef}
-      className="relative py-20 lg:py-28 bg-[#fff1e8] bg-cad-grid-light border-b border-[#3e1f0f]/10 overflow-hidden"
+      className="relative py-20 lg:py-28 bg-[var(--surface-page)] bg-cad-grid-light border-b border-[var(--border-subtle)] overflow-hidden"
     >
       <div className="max-w-[1200px] mx-auto px-6">
         {/* Beyond Code — The Creative Side */}
-        <div className="mb-20 pb-16 border-b border-[#3e1f0f]/10">
+        <div className="mb-20 pb-16 border-b border-[var(--border-subtle)]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5">
-              <p className="font-mono text-xs text-[#9a5a2e] tracking-wide mb-3">
+              <p className="font-mono text-xs text-[var(--ink-accent)] tracking-wide mb-3">
                 04 · Beyond Code · Creative World
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3e1f0f] [text-wrap:balance] mb-4">
-                The <span className="text-[#9a5a2e]">creative side</span> that shapes how I{' '}
-                <span className="text-[#d39a6a] drop-shadow-[0_1px_0_rgba(62,31,15,0.2)]">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)] [text-wrap:balance] mb-4">
+                The <span className="text-[var(--ink-accent)]">creative side</span> that shapes how I{' '}
+                <span className="text-[var(--ink-copper)]">
                   design software
                 </span>
                 .
               </h2>
-              <p className="text-sm sm:text-base text-[#5C341F] leading-relaxed">
+              <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
                 Technology is only half the story.{' '}
-                <span className="text-[#9a5a2e] font-semibold">Novels</span>,{' '}
-                <span className="text-[#3e1f0f] font-semibold">manga</span>, classical{' '}
-                <span className="text-[#9a5a2e] font-semibold">mythology</span>, and warm
+                <span className="text-[var(--ink-accent)] font-semibold">Novels</span>,{' '}
+                <span className="text-[var(--ink-primary)] font-semibold">manga</span>, classical{' '}
+                <span className="text-[var(--ink-accent)] font-semibold">mythology</span>, and warm
                 minimalist aesthetics directly inspire the interfaces and products I build.
               </p>
             </div>
@@ -112,20 +112,20 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
               {CREATIVE_INTERESTS.map((interest) => (
                 <div
                   key={interest.id}
-                  className="rounded-2xl bg-white/75 backdrop-blur-xl border border-[#d39a6a]/35 p-5 space-y-2.5 shadow-xs"
+                  className="rounded-2xl bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border-copper)] p-5 space-y-2.5 shadow-[var(--shadow-card)]"
                 >
-                  <div className="flex items-center gap-2 text-xs text-[#7A4B31]">
-                    <span className="font-mono text-[#9a5a2e] font-medium">{interest.index}</span>
+                  <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
+                    <span className="font-mono text-[var(--ink-accent)] font-medium">{interest.index}</span>
                     <span aria-hidden="true">·</span>
                     <span>{interest.domain}</span>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#3e1f0f]">
+                  <h3 className="font-display text-lg font-bold text-[var(--ink-primary)]">
                     {interest.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#5C341F] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
                     <HighlightKeywords text={interest.description} variant="light" />
                   </p>
-                  <p className="text-xs font-mono text-[#7A4B31] pt-1">{interest.inspiration}</p>
+                  <p className="text-xs font-mono text-[var(--ink-muted)] pt-1">{interest.inspiration}</p>
                   {interest.id === 'creative-writing' && (
                     <button
                       type="button"
@@ -134,7 +134,7 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
                         playClickThock();
                         onOpenGhum();
                       }}
-                      className="pt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#9a5a2e] hover:text-[#3e1f0f] transition-colors cursor-pointer"
+                      className="pt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink-accent)] hover:text-[var(--ink-primary)] transition-colors cursor-pointer"
                     >
                       <span>Open ঘুম Project Details →</span>
                     </button>
@@ -144,7 +144,7 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
             </div>
           </div>
 
-          {/* Minimalist Name-Only Clickable Card for ঘুম (Ghum) */}
+          {/* Minimalist Name-Only Clickable Card for ঘুম (Ghum) — Intentionally Dark Signature Anchor */}
           <div className="mt-10">
             <Tilt3DCard
               maxTilt={4}
@@ -187,18 +187,18 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
         {/* Personal Work Gallery Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <div className="max-w-xl">
-            <p className="font-mono text-xs text-[#9a5a2e] tracking-wide mb-3">
+            <p className="font-mono text-xs text-[var(--ink-accent)] tracking-wide mb-3">
               Personal Creative Gallery
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3e1f0f] [text-wrap:balance]">
-              <span className="text-[#9a5a2e]">Generative visual studies</span> inspired by my{' '}
-              <span className="text-[#3e1f0f] underline decoration-[#d39a6a] decoration-2 underline-offset-4">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)] [text-wrap:balance]">
+              <span className="text-[var(--ink-accent)]">Generative visual studies</span> inspired by my{' '}
+              <span className="text-[var(--ink-primary)] underline decoration-[var(--ink-copper)] decoration-2 underline-offset-4">
                 projects
               </span>{' '}
-              and <span className="text-[#9a5a2e]">storytelling</span>.
+              and <span className="text-[var(--ink-accent)]">storytelling</span>.
             </h2>
           </div>
-          <p className="text-sm text-[#5C341F] max-w-sm">
+          <p className="text-sm text-[var(--ink-secondary)] max-w-sm">
             Click any piece to launch the interactive lightbox—regenerate pattern seeds or pause
             motion in real time.
           </p>
@@ -215,7 +215,7 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
               <Tilt3DCard
                 maxTilt={6}
                 glareOpacity={0.18}
-                className="group rounded-3xl bg-white/80 backdrop-blur-xl border border-[#d39a6a]/35 overflow-hidden transition-all duration-200 hover:bg-white hover:border-[#9a5a2e]/50 shadow-xs hover:shadow-lg"
+                className="group rounded-3xl bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border-copper)] overflow-hidden transition-all duration-200 hover:bg-[var(--surface-card-hover)] hover:border-[var(--ink-accent)]/55 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]"
               >
               <button
                 type="button"
@@ -225,9 +225,9 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
                   setPaused(false);
                   setActiveItem(item);
                 }}
-                className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9a5a2e]"
+                className="w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)]"
               >
-                <div className="relative overflow-hidden border-b border-[#3e1f0f]/10">
+                <div className="relative overflow-hidden border-b border-[var(--border-subtle)]">
                   <GenerativeArtwork
                     type={item.sketchType}
                     palette={item.palette}
@@ -236,20 +236,20 @@ export function PersonalGallery({ onOpenGhum }: PersonalGalleryProps) {
                     className="w-full h-64 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
 
-                  <div className="absolute top-3 right-3 w-9 h-9 rounded-lg bg-[#3e1f0f]/85 text-[#fff1e8] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <div className="absolute top-3 right-3 w-9 h-9 rounded-lg bg-[#241108]/85 text-[#fff1e8] border border-[#d39a6a]/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                     <Maximize2 className="w-4 h-4" />
                   </div>
                 </div>
 
                 <figcaption className="p-5 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-[#7A4B31]">
-                    <span className="font-mono text-[#9a5a2e]">{item.index}</span>
+                  <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
+                    <span className="font-mono text-[var(--ink-accent)]">{item.index}</span>
                     <span className="font-mono tabular-nums">{item.year}</span>
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#3e1f0f] group-hover:text-[#9a5a2e] transition-colors">
+                  <h3 className="font-display text-lg font-bold text-[var(--ink-primary)] group-hover:text-[var(--ink-accent)] transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-[#5C341F]">{item.medium}</p>
+                  <p className="text-xs text-[var(--ink-secondary)]">{item.medium}</p>
                 </figcaption>
               </button>
               </Tilt3DCard>

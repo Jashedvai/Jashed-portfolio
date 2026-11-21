@@ -21,6 +21,7 @@ import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { GhumDetailPage } from './components/GhumDetailPage';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { TouchableSurfaceMouse } from './components/TouchableSurfaceMouse';
+import { ThemeProvider } from './utils/theme';
 import { SELECTED_PROJECTS } from './data/portfolioData';
 import type { DossierPageId } from './types/navigation';
 
@@ -117,79 +118,86 @@ export default function App() {
       : null;
 
   return (
-    <MotionConfig reducedMotion="user">
-      <ScrollProgressBar />
-      <TouchableSurfaceMouse />
-      <AnimatePresence mode="wait">
-        {isGhumOpen ? (
-          <GhumDetailPage key="project-page-ghum" onBack={closeProjectPage} />
-        ) : selectedProject ? (
-          <ProjectDetailPage
-            key={`project-page-${selectedProject.id}`}
-            project={selectedProject}
-            onBack={closeProjectPage}
-            onSelectProject={openProjectPage}
-          />
-        ) : route.kind === 'dossier' ? (
-          <SubPageShell
-            key={`dossier-page-${route.pageId}`}
-            pageId={route.pageId}
-            onBack={() => returnHome('dossiers')}
-            onNavigatePage={openDossierPage}
-          >
-            {route.pageId === 'about' && <AboutParallaxSection />}
-            {route.pageId === 'journey' && <AchievementsTimeline />}
-            {route.pageId === 'stack' && (
-              <>
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <ScrollProgressBar />
+        <TouchableSurfaceMouse />
+        <AnimatePresence mode="wait">
+          {isGhumOpen ? (
+            <GhumDetailPage key="project-page-ghum" onBack={closeProjectPage} />
+          ) : selectedProject ? (
+            <ProjectDetailPage
+              key={`project-page-${selectedProject.id}`}
+              project={selectedProject}
+              onBack={closeProjectPage}
+              onSelectProject={openProjectPage}
+            />
+          ) : route.kind === 'dossier' ? (
+            <SubPageShell
+              key={`dossier-page-${route.pageId}`}
+              pageId={route.pageId}
+              onBack={() => returnHome('dossiers')}
+              onNavigatePage={openDossierPage}
+            >
+              {route.pageId === 'about' && <AboutParallaxSection />}
+              {route.pageId === 'journey' && <AchievementsTimeline />}
+              {route.pageId === 'stack' && (
+                <>
+                  <SkillsAndContact
+                    activeSkillFilter={activeSkillFilter}
+                    onSelectSkillFilter={handleSelectSkillFilter}
+                    onJumpToProjects={() => returnHome('projects')}
+                    onOpenProject={openProjectPage}
+                    section="skills"
+                  />
+                  <ExperimentalLabSection />
+                </>
+              )}
+              {route.pageId === 'gallery' && (
+                <PersonalGallery onOpenGhum={() => openProjectPage('ghum')} />
+              )}
+              {route.pageId === 'resume' && <ResumeDossierPage />}
+              {route.pageId === 'contact' && (
                 <SkillsAndContact
                   activeSkillFilter={activeSkillFilter}
                   onSelectSkillFilter={handleSelectSkillFilter}
-                  onJumpToProjects={() => returnHome('projects')}
-                  section="skills"
+                  section="contact"
                 />
-                <ExperimentalLabSection />
-              </>
-            )}
-            {route.pageId === 'gallery' && (
-              <PersonalGallery onOpenGhum={() => openProjectPage('ghum')} />
-            )}
-            {route.pageId === 'resume' && <ResumeDossierPage />}
-            {route.pageId === 'contact' && (
-              <SkillsAndContact
-                activeSkillFilter={activeSkillFilter}
-                onSelectSkillFilter={handleSelectSkillFilter}
-                section="contact"
-              />
-            )}
-          </SubPageShell>
-        ) : (
-          <div key="portfolio-home" className="min-h-screen flex flex-col bg-[#fff1e8] text-[#3e1f0f]">
-            <Navbar
-              onOpenDossier={openDossierPage}
-              onOpenGhum={() => openProjectPage('ghum')}
-            />
-            <main className="flex-1">
-              <ParallaxHero
-                onOpenProject={openProjectPage}
-                onOpenDossier={openDossierPage}
-              />
-              <ProjectsBento
-                activeSkillFilter={activeSkillFilter}
-                onClearSkillFilter={() => setActiveSkillFilter(null)}
-                onOpenProject={openProjectPage}
-              />
-              <DossierDirectory
+              )}
+            </SubPageShell>
+          ) : (
+            <div
+              key="portfolio-home"
+              className="min-h-screen flex flex-col bg-[var(--surface-page)] text-[var(--ink-primary)]"
+            >
+              <Navbar
                 onOpenDossier={openDossierPage}
                 onOpenGhum={() => openProjectPage('ghum')}
               />
-            </main>
-            <Footer
-              onOpenDossier={openDossierPage}
-              onOpenGhum={() => openProjectPage('ghum')}
-            />
-          </div>
-        )}
-      </AnimatePresence>
-    </MotionConfig>
+              <main className="flex-1">
+                <ParallaxHero
+                  onOpenProject={openProjectPage}
+                  onOpenDossier={openDossierPage}
+                />
+                <ProjectsBento
+                  activeSkillFilter={activeSkillFilter}
+                  onSelectSkillFilter={(next) => setActiveSkillFilter(next)}
+                  onClearSkillFilter={() => setActiveSkillFilter(null)}
+                  onOpenProject={openProjectPage}
+                />
+                <DossierDirectory
+                  onOpenDossier={openDossierPage}
+                  onOpenGhum={() => openProjectPage('ghum')}
+                />
+              </main>
+              <Footer
+                onOpenDossier={openDossierPage}
+                onOpenGhum={() => openProjectPage('ghum')}
+              />
+            </div>
+          )}
+        </AnimatePresence>
+      </MotionConfig>
+    </ThemeProvider>
   );
 }

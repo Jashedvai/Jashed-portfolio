@@ -8,6 +8,7 @@ import {
 } from 'motion/react';
 import { ArrowUpRight, Layers, LayoutGrid, Plus, X } from 'lucide-react';
 import {
+  INDIVIDUAL_TECH_TAGS,
   ProjectCategory,
   SELECTED_PROJECTS,
   StudentProject,
@@ -33,16 +34,19 @@ export interface ActiveSkillFilter {
 
 interface ProjectsBentoProps {
   activeSkillFilter: ActiveSkillFilter | null;
+  onSelectSkillFilter?: (filter: ActiveSkillFilter | null) => void;
   onClearSkillFilter: () => void;
   onOpenProject: (projectId: string) => void;
 }
 
 export function ProjectsBento({
   activeSkillFilter,
+  onSelectSkillFilter,
   onClearSkillFilter,
   onOpenProject,
 }: ProjectsBentoProps) {
   const [filter, setFilter] = useState<ProjectCategory>('all');
+  const [hoveredSkill, setHoveredSkill] = useState<ActiveSkillFilter | null>(null);
   const [displayMode, setDisplayMode] = useState<'grid' | 'layers'>('grid');
   const [selectedLayerProjectIdx, setSelectedLayerProjectIdx] = useState(0);
   const [focusedDeckLayer, setFocusedDeckLayer] = useState<OverviewLayerKey>('visual');
@@ -53,6 +57,8 @@ export function ProjectsBento({
     }
   }, [activeSkillFilter]);
 
+  const effectiveSkillFilter = hoveredSkill ?? activeSkillFilter;
+
   const visibleProjects =
     filter === 'all'
       ? SELECTED_PROJECTS
@@ -62,14 +68,14 @@ export function ProjectsBento({
     selectedLayerProjectIdx < visibleProjects.length ? selectedLayerProjectIdx : 0;
   const activeLayerProject = visibleProjects[safeLayerIdx] ?? visibleProjects[0];
 
-  const matchedCount = activeSkillFilter
-    ? visibleProjects.filter((p) => activeSkillFilter.projectIds.includes(p.id)).length
+  const matchedCount = effectiveSkillFilter
+    ? visibleProjects.filter((p) => effectiveSkillFilter.projectIds.includes(p.id)).length
     : 0;
 
   return (
     <section
       id="projects"
-      className="relative py-20 lg:py-28 bg-[#fff1e8] bg-cad-grid-light border-b border-[#3e1f0f]/10"
+      className="relative py-20 lg:py-28 bg-[var(--surface-page)] bg-cad-grid-light border-b border-[var(--border-subtle)]"
     >
       <div className="max-w-[1200px] mx-auto px-6">
         {/* Section Header + Category Tabs + Grid / Layer System Toggle */}
@@ -81,16 +87,16 @@ export function ProjectsBento({
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12"
         >
           <div className="max-w-xl">
-            <p className="font-mono text-xs text-[#9a5a2e] tracking-wide mb-3">
+            <p className="font-mono text-xs text-[var(--ink-accent)] tracking-wide mb-3">
               01 · Selected Works
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#3e1f0f] [text-wrap:balance]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ink-primary)] [text-wrap:balance]">
               Tap any project photo to explore{' '}
-              <span className="text-[#9a5a2e]">full specifications</span>,{' '}
-              <span className="text-[#3e1f0f] underline decoration-[#d39a6a] decoration-2 underline-offset-4">
+              <span className="text-[var(--ink-accent)]">full specifications</span>,{' '}
+              <span className="text-[var(--ink-primary)] underline decoration-[var(--ink-copper)] decoration-2 underline-offset-4">
                 features
               </span>
-              , and <span className="text-[#9a5a2e]">future roadmap</span>.
+              , and <span className="text-[var(--ink-accent)]">future roadmap</span>.
             </h2>
           </div>
 
@@ -98,7 +104,7 @@ export function ProjectsBento({
             <div
               role="tablist"
               aria-label="Filter projects by category"
-              className="inline-flex flex-wrap items-center gap-1 p-1 bg-white/75 backdrop-blur-2xl rounded-xl border border-[#d39a6a]/35 shadow-xs"
+              className="inline-flex flex-wrap items-center gap-1 p-1 bg-[var(--surface-tab-rail)] backdrop-blur-2xl rounded-xl border border-[var(--border-copper)] shadow-xs"
             >
               {CATEGORIES.map((cat) => {
                 const active = filter === cat.id;
@@ -116,8 +122,8 @@ export function ProjectsBento({
                     }}
                     className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'bg-[#3e1f0f] text-[#fff1e8] shadow-sm'
-                        : 'text-[#5C341F] hover:text-[#3e1f0f]'
+                        ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)] shadow-sm'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     }`}
                   >
                     {cat.label}
@@ -130,7 +136,7 @@ export function ProjectsBento({
             <div
               role="tablist"
               aria-label="Project showcase layout mode"
-              className="inline-flex items-center gap-1 p-1 bg-white/75 backdrop-blur-2xl rounded-xl border border-[#d39a6a]/35 shadow-xs"
+              className="inline-flex items-center gap-1 p-1 bg-[var(--surface-tab-rail)] backdrop-blur-2xl rounded-xl border border-[var(--border-copper)] shadow-xs"
             >
               <button
                 type="button"
@@ -143,8 +149,8 @@ export function ProjectsBento({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   displayMode === 'grid'
-                    ? 'bg-[#9a5a2e] text-[#fff1e8] shadow-xs'
-                    : 'text-[#5C341F] hover:text-[#3e1f0f]'
+                    ? 'bg-[var(--btn-accent-bg)] text-[var(--btn-accent-text)] shadow-xs'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -161,8 +167,8 @@ export function ProjectsBento({
                 }}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   displayMode === 'layers'
-                    ? 'bg-[#9a5a2e] text-[#fff1e8] shadow-xs'
-                    : 'text-[#5C341F] hover:text-[#3e1f0f]'
+                    ? 'bg-[var(--btn-accent-bg)] text-[var(--btn-accent-text)] shadow-xs'
+                    : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -172,41 +178,91 @@ export function ProjectsBento({
           </div>
         </motion.div>
 
-        {/* Active Skill Highlight Bar (shown only when filtered from Skills section) */}
-        <AnimatePresence>
-          {activeSkillFilter && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="mb-8 rounded-2xl bg-white/85 backdrop-blur-2xl border border-[#9a5a2e]/40 px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-sm"
-            >
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#3e1f0f]">
-                <span className="font-mono text-[#9a5a2e] font-semibold">Skill Filter</span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  Highlighting <strong className="tabular-nums">{matchedCount}</strong>{' '}
-                  {matchedCount === 1 ? 'project' : 'projects'} using{' '}
-                  <strong>{activeSkillFilter.label}</strong>
+        {/* Individual Technology Hover-to-Highlight Strip */}
+        <div
+          onMouseLeave={() => setHoveredSkill(null)}
+          className="mb-8 rounded-2xl bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border-copper)] px-4 py-3.5 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-mono text-[var(--ink-muted)]">
+              Hover a skill tag to highlight matching builds
+              {effectiveSkillFilter && (
+                <span className="text-[var(--ink-accent)] font-semibold">
+                  {' '}
+                  · {matchedCount} {matchedCount === 1 ? 'project' : 'projects'} using{' '}
+                  {effectiveSkillFilter.label}
                 </span>
-              </div>
-
+              )}
+            </span>
+            {activeSkillFilter && (
               <button
                 type="button"
                 onMouseEnter={playHoverTick}
                 onClick={() => {
                   playClickThock();
+                  setHoveredSkill(null);
                   onClearSkillFilter();
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9a5a2e] hover:text-[#3e1f0f] whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink-accent)] hover:text-[var(--ink-primary)] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
-                <span>Clear Highlight</span>
+                <span>Clear Pin</span>
               </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Hover individual technology tags to highlight projects"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {INDIVIDUAL_TECH_TAGS.map((tag) => {
+              const isHovered = hoveredSkill?.label === tag.label;
+              const isPinned = activeSkillFilter?.label === tag.label;
+              const isActive = isHovered || isPinned;
+
+              return (
+                <button
+                  key={tag.label}
+                  type="button"
+                  aria-pressed={isPinned}
+                  onMouseEnter={() => {
+                    playHoverTick();
+                    setHoveredSkill({ label: tag.label, projectIds: tag.projectIds });
+                  }}
+                  onFocus={() =>
+                    setHoveredSkill({ label: tag.label, projectIds: tag.projectIds })
+                  }
+                  onBlur={() => setHoveredSkill(null)}
+                  onClick={() => {
+                    playClickThock();
+                    if (!onSelectSkillFilter) return;
+                    if (isPinned) {
+                      onSelectSkillFilter(null);
+                    } else {
+                      setFilter('all');
+                      onSelectSkillFilter({ label: tag.label, projectIds: tag.projectIds });
+                    }
+                  }}
+                  className={`px-2.5 py-1 text-xs font-mono rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)] border-transparent shadow-xs -translate-y-0.5'
+                      : 'bg-[var(--surface-card-soft)] text-[var(--ink-secondary)] border-[var(--border-copper)] hover:border-[var(--ink-accent)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  <span>{tag.label}</span>
+                  <span
+                    className={`ml-1 text-[10px] tabular-nums ${
+                      isActive ? 'opacity-85' : 'text-[var(--ink-accent)]'
+                    }`}
+                  >
+                    {tag.projectIds.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {displayMode === 'grid' ? (
           /* Minimalist Photo + Name Project Gallery Grid with Scroll-Triggered Slide-Up */
@@ -217,10 +273,10 @@ export function ProjectsBento({
             <AnimatePresence mode="popLayout">
               {visibleProjects.map((project, idx) => {
                 const isLead = filter === 'all' && idx === 0;
-                const isHighlighted = activeSkillFilter
-                  ? activeSkillFilter.projectIds.includes(project.id)
+                const isHighlighted = effectiveSkillFilter
+                  ? effectiveSkillFilter.projectIds.includes(project.id)
                   : false;
-                const isDimmed = Boolean(activeSkillFilter && !isHighlighted);
+                const isDimmed = Boolean(effectiveSkillFilter && !isHighlighted);
 
                 return (
                   <SpotlightProjectCard
@@ -260,14 +316,14 @@ export function ProjectsBento({
                       }}
                       className={`w-full text-left rounded-2xl px-4 py-3.5 border transition-all duration-150 flex items-center justify-between gap-3 cursor-pointer ${
                         active
-                          ? 'bg-[#3e1f0f] text-[#fff1e8] border-[#9a5a2e] shadow-md'
-                          : 'bg-white/70 hover:bg-white text-[#3e1f0f] border-[#d39a6a]/30'
+                          ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)] border-[var(--ink-accent)] shadow-md'
+                          : 'bg-[var(--surface-card)] hover:bg-[var(--surface-card-hover)] text-[var(--ink-primary)] border-[var(--border-copper)]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span
                           className={`font-mono text-xs tabular-nums ${
-                            active ? 'text-[#d39a6a]' : 'text-[#9a5a2e]'
+                            active ? 'text-[var(--btn-solid-text)]/80' : 'text-[var(--ink-accent)]'
                           }`}
                         >
                           {proj.index}
@@ -278,7 +334,7 @@ export function ProjectsBento({
                           </p>
                           <p
                             className={`text-[11px] truncate ${
-                              active ? 'text-[#E8C9B5]' : 'text-[#7A4B31]'
+                              active ? 'text-[var(--btn-solid-text)]/80' : 'text-[var(--ink-muted)]'
                             }`}
                           >
                             {proj.subtitle}
@@ -287,7 +343,7 @@ export function ProjectsBento({
                       </div>
                       <ArrowUpRight
                         className={`w-4 h-4 shrink-0 ${
-                          active ? 'text-[#d39a6a]' : 'text-[#9a5a2e]/60'
+                          active ? 'text-[var(--btn-solid-text)]' : 'text-[var(--ink-accent)]/70'
                         }`}
                       />
                     </button>
@@ -299,12 +355,12 @@ export function ProjectsBento({
               <div className="lg:col-span-7 relative min-h-[470px] sm:min-h-[520px] flex flex-col items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-2 rounded-3xl bg-cad-dots-light border border-[#3e1f0f]/10 bg-[radial-gradient(circle_at_30%_25%,rgba(211,154,106,0.28),transparent_58%),radial-gradient(circle_at_75%_75%,rgba(154,90,46,0.16),transparent_60%)]"
+                  className="pointer-events-none absolute inset-2 rounded-3xl bg-cad-dots-light border border-[var(--border-subtle)] bg-[radial-gradient(circle_at_30%_25%,rgba(211,154,106,0.22),transparent_58%),radial-gradient(circle_at_75%_75%,rgba(154,90,46,0.14),transparent_60%)]"
                 >
-                  <Plus className="w-3 h-3 text-[#9a5a2e]/60 absolute top-3 left-3" />
-                  <Plus className="w-3 h-3 text-[#9a5a2e]/60 absolute top-3 right-3" />
-                  <Plus className="w-3 h-3 text-[#9a5a2e]/60 absolute bottom-3 left-3" />
-                  <Plus className="w-3 h-3 text-[#9a5a2e]/60 absolute bottom-3 right-3" />
+                  <Plus className="w-3 h-3 text-[var(--ink-accent)]/60 absolute top-3 left-3" />
+                  <Plus className="w-3 h-3 text-[var(--ink-accent)]/60 absolute top-3 right-3" />
+                  <Plus className="w-3 h-3 text-[var(--ink-accent)]/60 absolute bottom-3 left-3" />
+                  <Plus className="w-3 h-3 text-[var(--ink-accent)]/60 absolute bottom-3 right-3" />
                 </div>
 
                 <div className="relative w-full max-w-[520px] h-[410px] sm:h-[450px]">
@@ -325,30 +381,30 @@ export function ProjectsBento({
                     transition={{ type: 'spring', stiffness: 300, damping: 26 }}
                     className={`absolute inset-x-4 sm:inset-x-6 top-4 bottom-8 rounded-3xl p-5 sm:p-6 backdrop-blur-2xl border text-left cursor-pointer flex flex-col justify-between overflow-hidden ${
                       focusedDeckLayer === 'roadmap'
-                        ? 'z-30 bg-[#fff1e8]/95 border-[#9a5a2e]/60 shadow-[0_26px_65px_rgba(62,31,15,0.22)]'
-                        : 'z-10 bg-white/75 border-[#d39a6a]/45 shadow-lg opacity-85 hover:opacity-100'
+                        ? 'z-30 bg-[var(--surface-card-strong)] border-[var(--ink-accent)]/65 shadow-[var(--shadow-card-hover)]'
+                        : 'z-10 bg-[var(--surface-card)] border-[var(--border-copper)] shadow-lg opacity-85 hover:opacity-100'
                     }`}
                   >
-                    <p className="font-mono text-xs text-[#9a5a2e] font-semibold">
+                    <p className="font-mono text-xs text-[var(--ink-accent)] font-semibold">
                       03 · Future Roadmap &amp; Highlights
                     </p>
                     <div className="space-y-2.5 my-auto">
                       {activeLayerProject.futureRoadmap.map((step) => (
                         <div
                           key={step.title}
-                          className="rounded-xl bg-white/80 border border-[#d39a6a]/30 p-3"
+                          className="rounded-xl bg-[var(--surface-card-soft)] border border-[var(--border-copper)] p-3"
                         >
-                          <p className="font-mono text-[10px] text-[#9a5a2e]">{step.phase}</p>
-                          <p className="text-xs font-bold text-[#3e1f0f]">{step.title}</p>
+                          <p className="font-mono text-[10px] text-[var(--ink-accent)]">{step.phase}</p>
+                          <p className="text-xs font-bold text-[var(--ink-primary)]">{step.title}</p>
                         </div>
                       ))}
                     </div>
-                    <span className="font-mono text-[11px] text-[#7A4B31]">
+                    <span className="font-mono text-[11px] text-[var(--ink-muted)]">
                       Tap layer to focus · Click Open below
                     </span>
                   </motion.button>
 
-                  {/* Mid Layer: Project Overview & Architecture */}
+                  {/* Mid Layer: Project Overview & Architecture (Intentionally Dark Card) */}
                   <motion.button
                     type="button"
                     onMouseEnter={playHoverTick}
@@ -405,18 +461,18 @@ export function ProjectsBento({
                     transition={{ type: 'spring', stiffness: 300, damping: 26 }}
                     className={`absolute inset-x-4 sm:inset-x-6 top-5 bottom-7 rounded-3xl p-4 backdrop-blur-2xl border text-left cursor-pointer flex flex-col justify-between overflow-hidden ${
                       focusedDeckLayer === 'visual'
-                        ? 'z-30 bg-white/90 border-[#9a5a2e]/55 shadow-[0_26px_65px_rgba(62,31,15,0.24)]'
-                        : 'z-10 bg-white/75 border-[#d39a6a]/40 shadow-lg opacity-85 hover:opacity-100'
+                        ? 'z-30 bg-[var(--surface-card-strong)] border-[var(--ink-accent)]/60 shadow-[var(--shadow-card-hover)]'
+                        : 'z-10 bg-[var(--surface-card)] border-[var(--border-copper)] shadow-lg opacity-85 hover:opacity-100'
                     }`}
                   >
                     <div className="flex-1 overflow-hidden">
                       <ProjectVisual project={activeLayerProject} featured />
                     </div>
                     <div className="pt-3 px-2 flex items-center justify-between gap-3">
-                      <span className="font-display text-base font-bold text-[#3e1f0f] truncate">
+                      <span className="font-display text-base font-bold text-[var(--ink-primary)] truncate">
                         {activeLayerProject.title}
                       </span>
-                      <span className="font-mono text-[11px] text-[#9a5a2e] shrink-0">
+                      <span className="font-mono text-[11px] text-[var(--ink-accent)] shrink-0">
                         01 · Interface
                       </span>
                     </div>
@@ -425,7 +481,7 @@ export function ProjectsBento({
 
                 {/* Bottom Controls: Layer Switcher + Open Full Project Page CTA */}
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                  <div className="flex items-center gap-1 p-1 rounded-xl bg-white/80 backdrop-blur-xl border border-[#d39a6a]/35">
+                  <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--surface-tab-rail)] backdrop-blur-xl border border-[var(--border-copper)]">
                     {(
                       [
                         { id: 'visual', label: '01 · Interface' },
@@ -443,8 +499,8 @@ export function ProjectsBento({
                         }}
                         className={`px-3 py-1.5 text-[11px] font-mono rounded-lg transition-all cursor-pointer ${
                           focusedDeckLayer === layer.id
-                            ? 'bg-[#3e1f0f] text-[#fff1e8] shadow-xs'
-                            : 'text-[#5C341F] hover:text-[#3e1f0f]'
+                            ? 'bg-[var(--btn-solid-bg)] text-[var(--btn-solid-text)] shadow-xs'
+                            : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                         }`}
                       >
                         {layer.label}
@@ -459,7 +515,7 @@ export function ProjectsBento({
                       playClickThock();
                       onOpenProject(activeLayerProject.id);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#fff1e8] bg-[#9a5a2e] hover:bg-[#3e1f0f] rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[var(--btn-accent-text)] bg-[var(--btn-accent-bg)] hover:opacity-90 rounded-xl transition-opacity cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <span>Open Full Project Page</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -552,10 +608,10 @@ function SpotlightProjectCard({
         role="button"
         tabIndex={0}
         ariaLabel={`${project.title} — Open full specification, features, and roadmap`}
-        className={`group w-full rounded-3xl border backdrop-blur-2xl transition-all duration-200 flex flex-col p-3.5 sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9a5a2e] ${
+        className={`group w-full rounded-3xl border backdrop-blur-2xl transition-all duration-200 flex flex-col p-3.5 sm:p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink-accent)] ${
           isHighlighted
-            ? 'bg-white/95 border-[#9a5a2e] ring-2 ring-[#d39a6a]/45 shadow-[0_14px_40px_rgba(154,90,46,0.18)]'
-            : 'bg-white/75 border-[#d39a6a]/35 ring-1 ring-inset ring-white/80 hover:bg-white hover:border-[#9a5a2e]/50 shadow-[0_4px_24px_rgba(62,31,15,0.05)] hover:shadow-[0_22px_52px_rgba(62,31,15,0.14)]'
+            ? 'bg-[var(--surface-card-strong)] border-[var(--ink-accent)] ring-2 ring-[var(--ink-copper)]/45 shadow-[0_14px_40px_rgba(154,90,46,0.22)]'
+            : 'bg-[var(--surface-card)] border-[var(--border-copper)] hover:bg-[var(--surface-card-hover)] hover:border-[var(--ink-accent)]/60 shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]'
         }`}
       >
         {/* Framer Motion Pointer-Following Spotlight & Perimeter Rim Layers */}
@@ -597,11 +653,11 @@ function SpotlightProjectCard({
             style={{ transform: 'translateZ(18px)' }}
             className="px-2 pt-4 pb-1.5 flex items-center justify-between gap-3"
           >
-            <h3 className="font-display text-lg sm:text-xl font-bold text-[#3e1f0f] tracking-tight group-hover:text-[#9a5a2e] transition-colors truncate">
+            <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--ink-primary)] tracking-tight group-hover:text-[var(--ink-accent)] transition-colors truncate">
               {project.title}
             </h3>
 
-            <ArrowUpRight className="w-4 h-4 text-[#9a5a2e]/70 group-hover:text-[#9a5a2e] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+            <ArrowUpRight className="w-4 h-4 text-[var(--ink-accent)]/80 group-hover:text-[var(--ink-accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
           </div>
         </div>
       </Tilt3DCard>

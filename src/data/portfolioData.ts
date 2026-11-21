@@ -42,6 +42,7 @@ export interface StudentProject {
   metric: string;
   screenshotPath?: string;
   screenshotAlt?: string;
+  screenshotFraming?: 'mobile' | 'desktop';
   visualType:
     | 'panelflow'
     | 'stockpilot'
@@ -695,6 +696,10 @@ export const SELECTED_PROJECTS: StudentProject[] = [
     ],
     stack: ['Python', 'Django', 'SQLite', 'MySQL', 'HTML / CSS / JS'],
     metric: 'Phase 1 codebase active',
+    screenshotPath: '/assets/aistudio/Screenshot_2026-11-21_205957_fbfe19f9.png',
+    screenshotAlt:
+      'StockPilot web command center showing BDT inventory retail valuation, cumulative sales revenue, 7-day cashflow chart, and stock value breakdown',
+    screenshotFraming: 'desktop',
     visualType: 'stockpilot',
     demoType: 'stockpilot',
     featureWalkthrough: [
@@ -1118,6 +1123,32 @@ export const TECH_AREAS: TechArea[] = [
       },
     ],
   },
+];
+
+export interface IndividualTechTag {
+  label: string;
+  domain: 'Mobile' | 'Backend & Data' | 'Frontend' | 'Applied AI';
+  projectIds: string[];
+}
+
+export const INDIVIDUAL_TECH_TAGS: IndividualTechTag[] = [
+  { label: 'Kotlin', domain: 'Mobile', projectIds: ['panelflow-ai', 'medicine-center', 'liquid-morph-player'] },
+  { label: 'Python', domain: 'Backend & Data', projectIds: ['stockpilot', 'ai-manga-colorizer'] },
+  { label: 'Jetpack Compose', domain: 'Mobile', projectIds: ['panelflow-ai', 'liquid-morph-player'] },
+  { label: 'SQLite', domain: 'Backend & Data', projectIds: ['stockpilot', 'medicine-center'] },
+  { label: 'Django', domain: 'Backend & Data', projectIds: ['stockpilot'] },
+  { label: 'MySQL', domain: 'Backend & Data', projectIds: ['stockpilot'] },
+  { label: 'YOLOv8', domain: 'Applied AI', projectIds: ['panelflow-ai'] },
+  { label: 'PaddleOCR', domain: 'Applied AI', projectIds: ['panelflow-ai'] },
+  { label: 'ONNX Runtime', domain: 'Applied AI', projectIds: ['panelflow-ai'] },
+  { label: 'OpenCV', domain: 'Applied AI', projectIds: ['ai-manga-colorizer'] },
+  { label: 'Flutter', domain: 'Mobile', projectIds: ['nova-os'] },
+  { label: 'FastAPI', domain: 'Backend & Data', projectIds: ['nova-os'] },
+  { label: 'Supabase', domain: 'Backend & Data', projectIds: ['nova-os'] },
+  { label: 'React', domain: 'Frontend', projectIds: ['cpitimeline'] },
+  { label: 'JavaScript', domain: 'Frontend', projectIds: ['stockpilot', 'cpitimeline'] },
+  { label: 'HTML & CSS', domain: 'Frontend', projectIds: ['stockpilot', 'cpitimeline'] },
+  { label: 'Java', domain: 'Backend & Data', projectIds: ['tricode-nexus'] },
 ];
 
 export const CREATIVE_INTERESTS: CreativeInterest[] = [

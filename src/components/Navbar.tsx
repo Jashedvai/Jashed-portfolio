@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { JASHED_PROFILE } from '../data/portfolioData';
 import { DossierPageId } from '../types/navigation';
+import { ThemeSwitcher } from './ThemeSwitcher';
 import { playClickThock, playHoverTick } from '../utils/soundEffects';
 
 interface NavbarProps {
@@ -75,8 +76,10 @@ export function Navbar({ onOpenDossier, onOpenGhum }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Theme Switcher + 1 primary action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <ThemeSwitcher surface="obsidian" />
+
           <button
             type="button"
             onMouseEnter={playHoverTick}
